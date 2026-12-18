@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { storageToText, adfToText, escapeXml, truncate } from '../src/actions/text.js';
+
+test('storageToText strips tags and decodes entities', () => {
+  assert.equal(storageToText('<p>Session expires after <strong>15</strong> min &amp; more</p>'), 'Session expires after 15 min & more');
+});
+
+test('adfToText collects paragraph text', () => {
+  const adf = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Timeout is now 60 minutes.' }] }] };
+  assert.equal(adfToText(adf).trim(), 'Timeout is now 60 minutes.');
+});
+
+test('escapeXml escapes markup', () => {
+  assert.equal(escapeXml('<b>"x" & y</b>'), '&lt;b&gt;&quot;x&quot; &amp; y&lt;/b&gt;');
+});
+
+test('truncate caps long text', () => {
+  assert.ok(truncate('a'.repeat(5000)).endsWith('[truncated]'));
+});

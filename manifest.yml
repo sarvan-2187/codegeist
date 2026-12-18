@@ -1,0 +1,118 @@
+modules:
+  rovo:agent:
+    - key: doc-drift-agent
+      name: Doc Drift
+      description: Finds Confluence pages that went out of date after recent Jira work, and suggests exact edits.
+      prompt: resource:agent-resource;doc-drift-agent.txt
+      conversationStarters:
+        - Which docs are out of date after last week's work in project DEMO?
+        - Check this page against recently closed Jira issues
+        - Leave a drift report comment on the outdated pages
+      followUpPrompt: Suggest one short next step, such as checking another page or posting the drift report as a comment.
+      actions:
+        - get-recent-jira-changes
+        - search-confluence-pages
+        - get-confluence-page
+        - add-drift-comment
+
+  action:
+    - key: get-recent-jira-changes
+      name: Get recent Jira changes
+      function: getRecentJiraChanges
+      actionVerb: GET
+      description: >
+        Returns Jira issues in a project that were resolved in the last N days,
+        with summary, description and resolution date. Use this first to learn
+        what changed in the product.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example DEMO.
+        days:
+          title: Days to look back
+          type: integer
+          required: false
+          description: How many days back to look. Defaults to 7.
+
+    - key: search-confluence-pages
+      name: Search Confluence pages
+      function: searchConfluencePages
+      actionVerb: GET
+      description: >
+        Searches Confluence pages by keywords and returns page id, title, space
+        and an excerpt. Use keywords taken from the Jira changes to find docs
+        that may describe the old behaviour.
+      inputs:
+        keywords:
+          title: Keywords
+          type: string
+          required: true
+          description: A few keywords to search for, for example "login timeout".
+        spaceKey:
+          title: Space key
+          type: string
+          required: false
+          description: Optional Confluence space key to limit the search.
+
+    - key: get-confluence-page
+      name: Get Confluence page
+      function: getConfluencePage
+      actionVerb: GET
+      description: >
+        Returns the plain text body, title, version and last updated date of one
+        Confluence page. Use this to read a candidate page before judging drift.
+        If the user is viewing a page, its id is available from context.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: false
+          description: The Confluence page id. Leave empty to use the page the user is viewing.
+
+    - key: add-drift-comment
+      name: Add drift report comment
+      function: addDriftComment
+      actionVerb: CREATE
+      description: >
+        Posts a drift report as a footer comment on a Confluence page. Only use
+        this after the user confirms they want the comment posted.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: true
+          description: The Confluence page id to comment on.
+        report:
+          title: Drift report
+          type: string
+          required: true
+          description: The drift report text. Plain text, one finding per line.
+
+  function:
+    - key: getRecentJiraChanges
+      handler: index.getRecentJiraChanges
+    - key: searchConfluencePages
+      handler: index.searchConfluencePages
+    - key: getConfluencePage
+      handler: index.getConfluencePage
+    - key: addDriftComment
+      handler: index.addDriftComment
+
+resources:
+  - key: agent-resource
+    path: prompts
+
+permissions:
+  scopes:
+    - read:jira-work
+    - read:confluence-content.all
+    - search:confluence
+    - read:page:confluence
+    - write:comment:confluence
+
+app:
+  runtime:
+    name: nodejs22.x
+  id: ari:cloud:ecosystem::app/REPLACE-ME-run-forge-register
