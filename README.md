@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Doc Drift. Finds the docs your last release made wrong. And writes the fix." width="100%">
+  <img src="docs/assets/banner.png" alt="Doc Drift finds the docs your last release made wrong, and writes the fix. The picture shows a login guide where the outdated 15 minutes is replaced with 60 minutes." width="100%">
 </p>
 
 <p align="center">
-  A Rovo agent for Confluence and Jira. It compares the work your team just finished with the docs that describe it, points to the sentences that are now wrong, and fixes them when you say so.
+  Doc Drift is a Rovo agent for Confluence and Jira. It compares the work your team has just finished with the pages that describe it, shows you which sentences are no longer true, and corrects them once you agree.
 </p>
 
 <p align="center">
@@ -20,21 +20,21 @@
   <img src="docs/images/doc-drift-demo.gif" alt="Doc Drift demo: a Jira ticket changes the session timeout to 60 minutes, Doc Drift finds the Confluence guide that still says 15, suggests the fix, and posts the report as a comment after confirmation" width="100%">
 </p>
 
-Built with Atlassian Forge for **Atlassian Codegeist 2026**, Apps for Software Teams.
+Doc Drift is built on Atlassian Forge and was made for Atlassian Codegeist 2026, in the Apps for Software Teams category.
 
 ## The problem
 
-Teams change their product every week and record each change in Jira. The Confluence pages that describe the old behaviour stay as they were. Nobody notices until someone follows one.
+Software teams change their product every week, and they usually record each change in Jira. The Confluence pages that explain how the product works are much easier to forget, so they carry on describing the old behaviour until somebody follows the instructions and finds that they no longer work.
 
-The two halves of the answer already exist. Jira knows what changed. Confluence knows what the docs say. Doc Drift compares them.
+What makes this frustrating is that the team already has everything it needs to notice. Jira holds a record of what changed, and Confluence holds a description of how things are supposed to work. Doc Drift reads both and tells you where they disagree.
 
 ## Case study
 
-**One week of work, five pages made wrong.** This example uses the sample team and data in [`docs/seed-demo.js`](docs/seed-demo.js), so you can load it and try it yourself.
+To show what this looks like in practice, the repository includes a sample team with its own Jira project and Confluence space. You can load the same data from [`docs/seed-demo.js`](docs/seed-demo.js) and follow along on your own site.
 
-### What the team shipped
+### A normal week of work
 
-The team closed seven Jira issues. Six changed something a page describes. The seventh fixed a typo.
+During the week, the team closed seven Jira issues. One of them only fixed a typo on the pricing page, but each of the other six changed something that a Confluence page explains. By the end of the week, five pages contained instructions that were no longer correct, and nothing in Confluence showed it.
 
 | Change in Jira | Page that is now wrong | What the page still says |
 |---|---|---|
@@ -45,22 +45,21 @@ The team closed seven Jira issues. Six changed something a page describes. The s
 | On-call alerts move from email to PagerDuty | Incident Response Handbook | "Reply to the alert email so others know you have it." |
 | Backups are kept for 35 days, not 14 | Data Retention Policy | "Records deleted more than two weeks ago cannot be recovered." |
 
-### Why searching for the old value is not enough
+### Why a simple search would miss it
 
-- **Some wrong sentences never repeat it.** "Walk away for a quarter of an hour" and "more than two weeks ago" are both outdated, and neither contains the old number.
-- **Some correct sentences do.** The login guide also says an account is locked for 15 minutes after five wrong passwords. That is still true.
-- **Some pages are meant to be old.** The 2025 release notes mention the old timeout, SMS codes, Jenkins and Workspaces, correctly, as history.
+The obvious way to find these pages is to search for the old value, but that only goes so far. The login guide warns people using a shared computer that they will be signed out if they walk away "for a quarter of an hour", which is just as outdated as the sentence that says "15 minutes" and would never appear in a search for that number.
 
-So Doc Drift reads the page and asks one question about each sentence: does this contradict something the team shipped? Being old is not drift.
+Searching also finds sentences that are perfectly fine. The same guide says that an account is locked for 15 minutes after five wrong passwords, and that rule has not changed. The 2025 release notes mention the old timeout, SMS codes and Jenkins as well, but they are a record of what was true at the time and should stay as they are.
 
-### From closed ticket to corrected page
+For this reason, Doc Drift reads the page itself and checks whether each statement contradicts something the team has shipped. A page is not reported simply because it is old.
 
-1. You ask: *"Which docs are out of date after last week's work in project DEMO?"*
-2. Doc Drift quotes each outdated sentence, names the Jira issue behind it and suggests new wording.
-3. You say: *"Fix the session timeout on this page."*
-4. It replaces the outdated words and saves a new version of the page.
+### From a closed ticket to a corrected page
 
-[`docs/demo-data.md`](docs/demo-data.md) lists everything it should find in this data, and everything it should leave alone.
+Someone on the team opens Rovo and asks, *"Which docs are out of date after last week's work in project DEMO?"* Doc Drift goes through the closed issues, reads the pages related to them, and replies with a report that quotes each outdated sentence, names the Jira issue that changed it and suggests new wording.
+
+They then open the login guide and ask Doc Drift to fix the session timeout. Once they confirm the new wording, it replaces the outdated words and saves the page as a new version, so the previous text is still there if they ever need it.
+
+If you load the sample data yourself, [`docs/demo-data.md`](docs/demo-data.md) explains what Doc Drift should find on each page and what it should leave alone.
 
 ## How it works
 
@@ -68,46 +67,50 @@ So Doc Drift reads the page and asks one question about each sentence: does this
   <img src="docs/assets/how-it-works.png" alt="You ask Rovo which docs are wrong. The agent reads recently resolved Jira issues and merged pull requests, searches Confluence for pages about each change, reads each page and writes a drift report. Only when you ask, it fixes the page, posts a comment or creates a ticket." width="100%">
 </p>
 
-Every finding has a confidence level:
+When you ask a question, Doc Drift first collects the Jira issues that were resolved recently, along with any merged pull requests linked to them. It then searches Confluence for pages about those changes and reads each one in full before writing its report. It will only edit a page, post a comment or create a ticket when you ask it to.
+
+Each finding in the report comes with a confidence level, so you know which ones to look at first:
 
 | Confidence | Meaning |
 |---|---|
-| **High** | The page directly contradicts the change |
-| **Medium** | The page is likely outdated |
-| **Low** | Worth a human check |
+| **High** | The page directly contradicts something that was shipped |
+| **Medium** | The page is probably outdated, but the wording leaves some doubt |
+| **Low** | Someone who knows the subject should take a look |
 
-**It sees only what you can see.** Every call runs as the current user. The reasoning runs on Rovo, so there are no separate model costs.
+Doc Drift works with the permissions of the person using it, so it can only read and edit what that person already has access to. The reasoning is done by Rovo, which means there is no separate AI model to pay for.
 
 ## What you can ask
 
+You talk to Doc Drift in plain language, so the exact wording is up to you. These are the requests it is designed for:
+
 | You say | What happens |
 |---|---|
-| "Which docs are out of date after last week's work in project DEMO?" | Checks recent changes against Confluence and reports what is wrong |
-| "Check this page against recently closed Jira issues" | Checks only the page you have open |
-| "Fix the outdated text on this page" | Replaces only the outdated words and saves a new page version |
-| "Post the report as a comment" | Adds the report to the page |
-| "Create a ticket for this page in DEMO" | Opens a Jira task with the report and a link to the page, unless one is already open |
+| "Which docs are out of date after last week's work in project DEMO?" | It compares recent changes with your Confluence pages and reports what is no longer true |
+| "Check this page against recently closed Jira issues" | It checks only the page you have open |
+| "Fix the outdated text on this page" | It replaces the outdated words and saves a new version of the page |
+| "Post the report as a comment" | It adds the report as a comment on the page |
+| "Create a ticket for this page in DEMO" | It creates a Jira task with the report and a link to the page, unless one is already open |
 
-If the outdated passage isn't on the page exactly once, a fix changes nothing. The previous version always stays in page history.
+Before it edits anything, Doc Drift checks that the outdated passage appears exactly once on the page. If it cannot be sure which text you mean, it leaves the page unchanged and tells you why.
 
 ## Setup
 
-You need a site with **Jira**, **Confluence** and **Rovo**, and an organization admin to approve the app. If you created the site, that is you.
+To run Doc Drift, you need an Atlassian site that has Jira, Confluence and Rovo. An organization admin has to approve the installation, and if you created the site yourself, that is you.
 
 ### 1. Get a site with Rovo
 
-Create a Forge demo site, or use a site you already have. Open Confluence and check that **Ask Rovo** is in the top bar. Sites from the free Cloud Developer Bundle may not include Rovo, and the agent can't load without it.
+You can create a Forge demo site or use a site you already have. To check that Rovo is available, open Confluence and look for **Ask Rovo** in the top bar. Sites from the free Cloud Developer Bundle may not include Rovo, and the agent cannot run without it.
 
 ### 2. Install the Forge CLI
 
-Forge CLI 16 needs Node.js 22.23.4 or later.
+Make sure you have Node.js 22.23.4 or later, because version 16 of the Forge CLI needs it.
 
 ```bash
 npm install -g @forge/cli@latest
 forge login
 ```
 
-`forge login` asks for your Atlassian email and an [API token](https://id.atlassian.com/manage-profile/security/api-tokens). Never commit the token.
+`forge login` asks for your Atlassian email and an [API token](https://id.atlassian.com/manage-profile/security/api-tokens). Keep the token private and never commit it.
 
 ### 3. Get the code
 
@@ -118,7 +121,7 @@ npm install
 forge register           # only for your own copy
 ```
 
-`manifest.yml` holds the id of the original Doc Drift app. `forge register` replaces it with yours.
+`manifest.yml` holds the id of the original Doc Drift app. If you are setting up your own copy, `forge register` replaces it with yours.
 
 ### 4. Deploy and install
 
@@ -140,9 +143,9 @@ After a change to the scopes in `manifest.yml`, run `forge deploy` and then `for
 
 ## Connect Bitbucket
 
-Optional. With Bitbucket connected, Doc Drift also catches changes that are merged while their Jira issue is still open. It finds pull requests through their link to a Jira issue.
+This step is optional. Code is often merged while its Jira issue is still open, and Doc Drift can catch those changes too if Bitbucket is connected to your Jira site. It finds each pull request through its link to a Jira issue.
 
-**You need:** admin access to Jira itself (project admin is not enough) and to a Bitbucket Cloud workspace.
+You need to be an admin of both Jira and the Bitbucket workspace to connect them. Being an admin of a single Jira project is not enough.
 
 ### 1. Link the workspace to Jira
 
@@ -172,11 +175,11 @@ In Bitbucket, open a pull request titled `DEMO-8 Raise API rate limit to 500 req
 1. Open the issue in Jira. Its **Development** panel should show one merged pull request. Until it does, Doc Drift can't see it.
 2. Ask: "Which docs did last week's merged pull requests in DEMO make wrong?"
 
-It should report the API Guide and link the pull request. The issue is still open, so the pull request is the only way it could have known.
+Doc Drift should report the API Guide and link to the pull request. Because the Jira issue is still open, the pull request is the only place it could have learned about the change.
 
 ## Check every week
 
-Optional. Atlassian Automation can run Doc Drift on a schedule and email you the report. There is no extra code to deploy.
+This step is also optional. If you would rather not have to remember to ask, Atlassian Automation can run Doc Drift every week and email you the report. It uses the app you have already installed, so there is nothing more to deploy.
 
 1. In Jira, open your project's **Space settings > Automation**.
 2. Select **Create flow**, then **Create from scratch**.
@@ -192,11 +195,11 @@ Optional. Atlassian Automation can run Doc Drift on a schedule and email you the
    ```
 6. In **Flow details**, name it "Weekly doc check". Select **Enable**.
 
-**Test it now:** set the schedule to run in the next few minutes, wait for the email, then change it back to weekly. If no email arrives, open the flow's audit log to see which step failed.
+To test it without waiting a week, set the schedule to run in the next few minutes and check that the email arrives, then change it back to weekly. If nothing arrives, the flow's audit log shows which step failed.
 
-**It only reports.** An agent run by Automation [can't use this app's write actions](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/), so a weekly check never edits a page. Open Rovo when you want to apply a fix.
+The weekly check only sends you a report. Agents that are run by Automation [cannot use this app's write actions](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/), so your pages stay as they are until you open Rovo and ask for a fix.
 
-Atlassian's guides: [create a flow](https://support.atlassian.com/cloud-automation/docs/create-and-edit-jira-automation-rules/), [set up the agent action](https://support.atlassian.com/cloud-automation/docs/tips-to-configure-the-action-use-rovo-agent/).
+For more detail, see Atlassian's guides on how to [create a flow](https://support.atlassian.com/cloud-automation/docs/create-and-edit-jira-automation-rules/) and [set up the agent action](https://support.atlassian.com/cloud-automation/docs/tips-to-configure-the-action-use-rovo-agent/).
 
 ## Project layout
 
@@ -227,4 +230,4 @@ Atlassian's guides: [create a flow](https://support.atlassian.com/cloud-automati
 
 ## License
 
-[MIT](LICENSE)
+Doc Drift is available under the [MIT License](LICENSE).
