@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { buildQuery, cloudIdFrom, getMergedPullRequests } from '../src/actions/pullrequests.js';
+import { emptyHint, projectScope } from '../src/actions/jira.js';
 
 const now = Date.parse('2026-12-22T00:00:00Z');
 const issue = (n) => ({ id: `1000${n}`, key: `DEMO-${n}`, self: 'https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/issue/1', fields: { summary: `s${n}`, status: { name: 'In Progress' } } });
@@ -35,4 +36,13 @@ test('rejects a bad project key and prefers the context cloud id', async () => {
   assert.match(await getMergedPullRequests({ projectKey: 'x" OR 1' }, {}, {}, now), /Invalid/);
   assert.equal(cloudIdFrom({ context: { cloudId: 'a' } }, {}, []), 'a');
   assert.equal((buildQuery(3).match(/jiraWorkItemLinked/g) || []).length, 3);
+});
+
+test('no project key means every project, and an empty result warns about a guessed key', async () => {
+  assert.equal(projectScope({}).clause, '');
+  assert.equal(projectScope({ projectKey: 'demo' }).clause, 'project = "DEMO" AND ');
+  assert.match(projectScope({ projectKey: 'x" OR 1' }).error, /Invalid/);
+  assert.equal(emptyHint(''), '');
+  const out = await getMergedPullRequests({ projectKey: 'ENG' }, {}, client([], () => ({})), now);
+  assert.match(out, /call again with no project key/);
 });
