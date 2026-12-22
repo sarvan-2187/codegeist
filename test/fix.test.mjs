@@ -1,5 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import { storageToText } from '../src/actions/text.js';
 import { replacePassage } from '../src/actions/edit.js';
 import { applyDriftFix, createDocTicket } from '../src/actions/fix.js';
 
@@ -28,6 +29,12 @@ test('fixes code blocks as raw text and escapes everything else', () => {
 test('matches typographic quotes and rewrites across simple formatting', () => {
   assert.equal(fix('<p>Don&rsquo;t use Jenkins.</p>', "Don't use Jenkins.", "Don't use Actions.").html, '<p>Don&rsquo;t use Actions.</p>');
   assert.equal(fix('<p>Open the <code>prod</code> job now.</p>', 'Open the prod job now.', 'Run the workflow now.').html, '<p>Run the workflow now.</p>');
+});
+
+test('text the agent reads can be quoted back to fix the page', () => {
+  const html = '<p>Don&rsquo;t wait &ndash; the caf&eacute; closes in 15 minutes.</p>';
+  const quote = storageToText(html);
+  assert.equal(fix(html, quote, quote.replace('15', '60')).html, html.replace('15', '60'));
 });
 
 test('adds words without losing the ones around them', () => {

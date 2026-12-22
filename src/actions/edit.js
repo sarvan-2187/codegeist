@@ -1,25 +1,15 @@
-import { escapeXml } from './text.js';
+import { decodeEntity, escapeXml } from './text.js';
 
 // Replaces one passage in a Confluence page body without disturbing its markup.
 // The agent quotes plain text, but the page is XHTML, so the quote is matched
 // against the visible characters and mapped back to positions in the source.
 
-const ENTITIES = {
-  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'", nbsp: ' ',
-  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—', hellip: '…',
-};
 const PLAIN = { '’': "'", '‘': "'", '”': '"', '“': '"', '–': '-', '—': '-' };
 const TOKEN = /<!--[\s\S]*?-->|<ac:parameter\b[^>]*>[\s\S]*?<\/ac:parameter>|<!\[CDATA\[([\s\S]*?)\]\]>|<[^>]+>|&(#x?[0-9a-f]+|\w+);|[\s\S]/gi;
 const INLINE_TAG = /^<(\/?)(strong|b|em|i|u|s|del|code|sub|sup)\s*>$/i;
 const WORD = /[\p{L}\p{N}]/u;
 
 const plain = (char) => PLAIN[char] || char;
-
-function decode(name) {
-  if (!name.startsWith('#')) return ENTITIES[name] ?? '\uFFFC';
-  const code = /^#x/i.test(name) ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
-  return code <= 0x10ffff ? String.fromCodePoint(code) : '\uFFFC';
-}
 
 // Every visible non-space UTF-16 unit, with where it sits in the source.
 function visibleChars(html) {
@@ -36,7 +26,7 @@ function visibleChars(html) {
       const from = at + '<![CDATA['.length;
       cdata.split('').forEach((unit, i) => add(unit, from + i, from + i + 1, true));
     } else if (entity) {
-      add(decode(entity), at, at + token.length, false);
+      add(decodeEntity(entity), at, at + token.length, false);
     } else if (token.length === 1) {
       add(token, at, at + 1, false);
     }
