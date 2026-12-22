@@ -1,19 +1,11 @@
 import api, { route } from '@forge/api';
-import { escapeXml, storageToText, truncate } from './text.js';
+import { escapeXml, rankPages, splitKeywords, storageToText, truncate } from './text.js';
 
 const PAGE_ID_PATTERN = /^\d+$/;
 const SPACE_KEY_PATTERN = /^[A-Za-z0-9~_-]+$/;
 
-export async function searchConfluencePages(payload) {
-  const keywords = String(payload.keywords || '')
-    .replace(/["\\]/g, ' ')
-    .trim();
-  const spaceKey = String(payload.spaceKey || '').trim();
-
-  if (!keywords) return 'No keywords given. Pass 2 to 4 keywords from the Jira change.';
-  if (spaceKey && !SPACE_KEY_PATTERN.test(spaceKey)) return `Invalid space key "${spaceKey}".`;
-
-  let cql = `type = page AND text ~ "${keywords}"`;
+async function searchWord(word, spaceKey) {
+  let cql = `type = page AND text ~ "${word}"`;
   if (spaceKey) cql += ` AND space = "${spaceKey}"`;
 
   const res = await api
@@ -24,7 +16,7 @@ export async function searchConfluencePages(payload) {
 
   if (!res.ok) {
     console.error('Confluence search failed', res.status, await res.text());
-    return `Confluence search failed with status ${res.status}.`;
+    return { status: res.status };
   }
 
   const data = await res.json();
@@ -37,7 +29,22 @@ export async function searchConfluencePages(payload) {
       lastModified: r.lastModified,
       excerpt: storageToText(r.excerpt || '').slice(0, 300),
     }));
+  return { word, total: data.totalSize, pages };
+}
 
+export async function searchConfluencePages(payload) {
+  const keywords = String(payload.keywords || '').trim();
+  const words = splitKeywords(keywords);
+  const spaceKey = String(payload.spaceKey || '').trim();
+
+  if (words.length === 0) return 'No keywords given. Pass 2 to 4 keywords from the Jira change.';
+  if (spaceKey && !SPACE_KEY_PATTERN.test(spaceKey)) return `Invalid space key "${spaceKey}".`;
+
+  const searches = await Promise.all(words.map((word) => searchWord(word, spaceKey)));
+  const failed = searches.find((search) => search.status);
+  if (failed) return `Confluence search failed with status ${failed.status}.`;
+
+  const pages = rankPages(searches);
   if (pages.length === 0) return `No Confluence pages matched "${keywords}".`;
   return JSON.stringify({ keywords, count: pages.length, pages });
 }

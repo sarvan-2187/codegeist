@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { storageToText, adfToText, escapeXml, truncate } from '../src/actions/text.js';
+import { storageToText, adfToText, escapeXml, rankPages, splitKeywords, truncate } from '../src/actions/text.js';
 
 test('storageToText strips tags and decodes entities', () => {
   assert.equal(storageToText('<p>Session expires after <strong>15</strong> min &amp; more</p>'), 'Session expires after 15 min & more');
@@ -17,4 +17,22 @@ test('escapeXml escapes markup', () => {
 
 test('truncate caps long text', () => {
   assert.ok(truncate('a'.repeat(5000)).endsWith('[truncated]'));
+});
+
+test('splitKeywords drops operators, duplicates and query syntax', () => {
+  assert.deepEqual(splitKeywords('SMS OR sms") OR type = "blogpost'), ['SMS', 'type', 'blogpost']);
+  assert.deepEqual(splitKeywords(' "* '), []);
+});
+
+test('rankPages puts a rare-word match above common-word matches', () => {
+  const pages = (...ids) => ids.map((pageId) => ({ pageId }));
+  const ranked = rankPages([
+    { word: 'Actions', total: 30, pages: pages('a', 'b', 'c') },
+    { word: 'deploys', total: 9, pages: pages('a', 'b') },
+    { word: 'Jenkins', total: 1, pages: pages('runbook') },
+  ], 2);
+  assert.deepEqual(ranked, [
+    { pageId: 'runbook', matched: ['Jenkins'] },
+    { pageId: 'a', matched: ['Actions', 'deploys'] },
+  ]);
 });

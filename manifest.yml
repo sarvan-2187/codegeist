@@ -2,14 +2,16 @@ modules:
   rovo:agent:
     - key: doc-drift-agent
       name: Doc Drift
-      description: Finds Confluence pages that went out of date after recent Jira work and Bitbucket merges, and suggests exact edits.
+      description: Finds Confluence pages that went out of date after recent Jira work
+        and Bitbucket merges, and suggests exact edits.
       prompt: resource:agent-resource;doc-drift-agent.txt
       conversationStarters:
         - Which docs are out of date after last week's work in project DEMO?
         - Which docs did last week's merged pull requests in DEMO make wrong?
         - Check this page against recently closed Jira issues
         - Leave a drift report comment on the outdated pages
-      followUpPrompt: Suggest one short next step, such as checking another page or posting the drift report as a comment.
+      followUpPrompt: Suggest one short next step, such as checking another page or
+        posting the drift report as a comment.
       actions:
         - get-recent-jira-changes
         - get-merged-pull-requests
@@ -43,8 +45,8 @@ modules:
       function: getMergedPullRequests
       actionVerb: GET
       description: >
-        Returns pull requests (Bitbucket or another connected Git tool) merged in
-        the last N days and linked to Jira issues in a project, read from the
+        Returns pull requests (Bitbucket or another connected Git tool) merged
+        in the last N days and linked to Jira issues in a project, read from the
         Teamwork Graph. Includes changes whose Jira issue is still open.
       inputs:
         projectKey:
@@ -91,7 +93,8 @@ modules:
           title: Page id
           type: string
           required: false
-          description: The Confluence page id. Leave empty to use the page the user is viewing.
+          description: The Confluence page id. Leave empty to use the page the user is
+            viewing.
 
     - key: add-drift-comment
       name: Add drift report comment
@@ -146,4 +149,4 @@ app:
       required: false
   runtime:
     name: nodejs22.x
-  id: ari:cloud:ecosystem::app/REPLACE-ME-run-forge-register
+  id: ari:cloud:ecosystem::app/5d675111-6413-4f6d-b869-6b8849c825dc
