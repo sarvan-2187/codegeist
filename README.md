@@ -19,8 +19,7 @@
   <a href="#how-it-works">How it works</a> ·
   <a href="#project-layout">Project layout</a> ·
   <a href="#setup">Setup</a> ·
-  <a href="#troubleshooting">Troubleshooting</a> ·
-  <a href="#submission-checklist-devpost">Submission</a>
+  <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
 ## In simple words
@@ -139,11 +138,3 @@ After any scope change in `manifest.yml`, run `forge deploy` then `forge install
 | Jira search returns nothing | Issues must be in a Done status and resolved within the lookback window |
 | No merged pull requests found | Check that Bitbucket is connected to Jira and that the issue key is in the branch name or pull request title |
 | `forge lint` runtime error | Change `app.runtime.name` to the value lint suggests |
-
-## Submission checklist (Devpost)
-
-- [ ] Installation link: `forge install` link from the Developer Console (Distribution > Sharing)
-- [ ] Demo video under 5 minutes, public on YouTube
-- [ ] Category: Apps for Software Teams. Bonus: Best Rovo agent
-- [ ] Explain the Forge/Atlassian integration (Rovo agent + Jira + Confluence + Bitbucket through the Teamwork Graph)
-- [ ] Testing instructions for judges (link to `docs/demo-data.md`)
