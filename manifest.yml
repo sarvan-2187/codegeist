@@ -10,14 +10,17 @@ modules:
         - Which docs did last week's merged pull requests in DEMO make wrong?
         - Check this page against recently closed Jira issues
         - Leave a drift report comment on the outdated pages
-      followUpPrompt: Suggest one short next step, such as checking another page or
-        posting the drift report as a comment.
+        - Fix the outdated text on this page
+      followUpPrompt: Suggest one short next step, such as fixing the outdated text,
+        posting the drift report as a comment, or creating a Jira ticket for it.
       actions:
         - get-recent-jira-changes
         - get-merged-pull-requests
         - search-confluence-pages
         - get-confluence-page
         - add-drift-comment
+        - apply-drift-fix
+        - create-doc-ticket
 
   action:
     - key: get-recent-jira-changes
@@ -119,6 +122,65 @@ modules:
           required: true
           description: The drift report text. Plain text, one finding per line.
 
+    - key: apply-drift-fix
+      name: Apply drift fix
+      function: applyDriftFix
+      actionVerb: UPDATE
+      description: >
+        Replaces one outdated passage on a Confluence page and saves a new
+        version. The passage must appear exactly once. Only use this after the
+        user has seen and confirmed the change. Call it once per passage.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: true
+          description: The Confluence page id to edit.
+        outdatedText:
+          title: Outdated text
+          type: string
+          required: true
+          description: >
+            The outdated sentence copied exactly from the page body. For a table
+            row, include the row name and the value.
+        replacementText:
+          title: Replacement text
+          type: string
+          required: true
+          description: >
+            The full corrected version of outdatedText. Keep every word that is
+            still right.
+        issueKey:
+          title: Jira issue key
+          type: string
+          required: false
+          description: The Jira issue that caused the change, for the version note.
+
+    - key: create-doc-ticket
+      name: Create doc update ticket
+      function: createDocTicket
+      actionVerb: CREATE
+      description: >
+        Creates one Jira task to update an outdated Confluence page, with the
+        drift report and a link to the page. Does nothing if a ticket for that
+        page is already open. Only use this when the user asks for a ticket.
+      inputs:
+        pageId:
+          title: Page id
+          type: string
+          required: true
+          description: The outdated Confluence page id.
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project to create the ticket in, for example DEMO.
+        report:
+          title: Drift report
+          type: string
+          required: true
+          description: The drift report text. Plain text, one finding per line.
+
   function:
     - key: getRecentJiraChanges
       handler: index.getRecentJiraChanges
@@ -130,6 +192,10 @@ modules:
       handler: index.getConfluencePage
     - key: addDriftComment
       handler: index.addDriftComment
+    - key: applyDriftFix
+      handler: index.applyDriftFix
+    - key: createDocTicket
+      handler: index.createDocTicket
 
 resources:
   - key: agent-resource
@@ -142,6 +208,8 @@ permissions:
     - search:confluence
     - read:page:confluence
     - write:comment:confluence
+    - write:page:confluence
+    - write:jira-work
     - read:graph:issue:jira
     - read:graph:pull-request:external
 

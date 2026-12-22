@@ -6,6 +6,10 @@ test('storageToText strips tags and decodes entities', () => {
   assert.equal(storageToText('<p>Session expires after <strong>15</strong> min &amp; more</p>'), 'Session expires after 15 min & more');
 });
 
+test('storageToText decodes typographic and accented characters once', () => {
+  assert.equal(storageToText('<p>Don&rsquo;t&nbsp;stop &ndash; caf&eacute; &#8364;5 &amp;lt; &odd;</p>'), 'Don’t stop – café €5 &lt; &odd;');
+});
+
 test('storageToText keeps the text of code blocks', () => {
   const html = '<ac:plain-text-body><![CDATA[jenkins-cli build prod-deploy > out.log]]></ac:plain-text-body><p>Next</p>';
   assert.equal(storageToText(html), 'jenkins-cli build prod-deploy > out.log\n Next');

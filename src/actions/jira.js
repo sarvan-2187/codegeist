@@ -27,7 +27,8 @@ export async function getRecentJiraChanges(payload) {
   if (error) return error;
   const days = Math.min(Math.max(parseInt(payload.days, 10) || 7, 1), 90);
 
-  const jql = `${clause}statusCategory = Done AND resolved >= -${days}d ORDER BY resolved DESC`;
+  // Tickets this app opened are doc chores, not product changes.
+  const jql = `${clause}statusCategory = Done AND (labels IS EMPTY OR labels != "doc-drift") AND resolved >= -${days}d ORDER BY resolved DESC`;
 
   const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
     method: 'POST',

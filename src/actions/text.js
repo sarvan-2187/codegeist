@@ -7,6 +7,28 @@ export function truncate(text, max = MAX_CHARS) {
   return text.length > max ? `${text.slice(0, max)}... [truncated]` : text;
 }
 
+// Confluence stores curly quotes, dashes and accented letters as named entities.
+const ENTITY = /&(#x?[0-9a-f]+|\w+);/gi;
+const ENTITIES = {
+  amp: '&', lt: '<', gt: '>', quot: '"', apos: "'",
+  rsquo: '’', lsquo: '‘', rdquo: '”', ldquo: '“', ndash: '–', mdash: '—',
+  hellip: '…', bull: '•', trade: '™', euro: '€', rarr: '→', larr: '←',
+};
+// Latin-1 names, in code point order from 160.
+('nbsp iexcl cent pound curren yen brvbar sect uml copy ordf laquo not shy reg macr deg plusmn sup2 sup3 acute micro para middot cedil sup1 ordm raquo frac14 frac12 frac34 iquest ' +
+  'Agrave Aacute Acirc Atilde Auml Aring AElig Ccedil Egrave Eacute Ecirc Euml Igrave Iacute Icirc Iuml ETH Ntilde Ograve Oacute Ocirc Otilde Ouml times Oslash Ugrave Uacute Ucirc Uuml Yacute THORN szlig ' +
+  'agrave aacute acirc atilde auml aring aelig ccedil egrave eacute ecirc euml igrave iacute icirc iuml eth ntilde ograve oacute ocirc otilde ouml divide oslash ugrave uacute ucirc uuml yacute thorn yuml')
+  .split(' ')
+  .forEach((name, i) => { ENTITIES[name] = String.fromCodePoint(160 + i); });
+ENTITIES.nbsp = ' ';
+
+// An unknown entity is left as written.
+export function decodeEntity(name) {
+  if (!name.startsWith('#')) return Object.hasOwn(ENTITIES, name) ? ENTITIES[name] : `&${name};`;
+  const code = /^#x/i.test(name) ? parseInt(name.slice(2), 16) : parseInt(name.slice(1), 10);
+  return code <= 0x10ffff ? String.fromCodePoint(code) : `&${name};`;
+}
+
 // Confluence storage format is XHTML. Strip tags and decode common entities.
 export function storageToText(html) {
   if (!html) return '';
@@ -15,12 +37,7 @@ export function storageToText(html) {
     .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, code) => `${escapeXml(code)}\n`)
     .replace(/<(br|\/p|\/li|\/h[1-6]|\/tr)\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
-    .replace(/&nbsp;/g, ' ')
-    .replace(/&amp;/g, '&')
-    .replace(/&lt;/g, '<')
-    .replace(/&gt;/g, '>')
-    .replace(/&quot;/g, '"')
-    .replace(/&#39;/g, "'")
+    .replace(ENTITY, (_, name) => decodeEntity(name))
     .replace(/[ \t]+/g, ' ')
     .replace(/\n\s*\n+/g, '\n')
     .trim();

@@ -14,7 +14,7 @@ The demo only works if Confluence has docs that Jira work has made outdated. The
 3. Paste all of [`seed-demo.js`](seed-demo.js), press Enter and accept the prompt.
 4. Wait a minute for Confluence search to catch up.
 
-It writes 7 pages and any of the 7 issues that are missing, and moves the issues it creates to **Done**. Running it again keeps existing issues and gives each page a new version, so the old text stays in page history.
+It writes 8 pages and any of the 8 issues that are missing. It moves the issues it creates to **Done**, except the API rate limit one, which stays open for the Bitbucket demo. Running it again keeps existing issues and gives each page a new version, so the old text stays in page history.
 
 ### What the agent should find
 
@@ -27,6 +27,7 @@ It writes 7 pages and any of the 7 issues that are missing, and moves the issues
 | Getting Started | Text message during administrator setup | 2FA uses an authenticator app |
 | Incident Response Handbook | Alerts to the oncall@ mailbox; replying to the alert email; checking the mailbox at handover | On-call alerts use PagerDuty |
 | Incident Response Handbook | Rolling back from Jenkins | Deploys run on GitHub Actions |
+| API Guide | 100 requests per minute, in the text and the table | Rate limit is 500. Found only through a merged pull request |
 | Data Retention Policy | 14 days for nightly backups; "more than two weeks ago"; data fully gone after 14 days | Backups are kept for 35 days |
 
 ### What the agent should leave alone
@@ -35,29 +36,22 @@ It writes 7 pages and any of the 7 issues that are missing, and moves the issues
 |---|---|
 | User Login Guide, 15 minute lockout | Same number as the old timeout, but a different setting |
 | Data Retention Policy, support attachments kept 14 days | Same number as the old backup period, but unchanged |
-| Release Notes 2025 | Mentions every old value, but as dated history |
+| API Guide, 100 results per page | Same number as the old rate limit, but unchanged |
+| Release Notes 2025 | Mentions several old values, but as dated history |
 | Office Wi-Fi | Guest devices drop after 15 minutes, which has nothing to do with the product |
 | "Fix typo on pricing page" issue | Changes nothing a doc describes |
 
-## 3. Bitbucket and the Teamwork Graph
+## 3. Bitbucket
 
-The app reads Bitbucket pull requests through the Teamwork Graph, using the link between a pull request and a Jira issue. It does not hold Bitbucket scopes, because a Forge app installed on a Jira and Confluence site cannot.
+Follow [Connect Bitbucket](../README.md#connect-bitbucket) in the README. The API rate limit issue stays open on purpose. Doc Drift can only catch the API Guide through the merged pull request, so finding it proves the Bitbucket part works.
 
-1. Create a free Bitbucket Cloud workspace and a small repository.
-2. In Jira, connect that Bitbucket workspace (Jira settings > Apps > DVCS accounts, or the Development panel on any issue).
-3. In project `DEMO`, create one more issue and leave it **In Progress**: "Raise API rate limit from 100 to 500 requests per minute".
-4. In the repository, make a branch whose name starts with that issue's key, for example `DEMO-8-rate-limit`. Change any file, open a pull request titled `DEMO-8 Raise API rate limit to 500 requests per minute`, and merge it.
-5. In Confluence space `ENG`, add a page **API Guide**:
-   > Each API key can make 100 requests per minute.
-6. Open the Jira issue and check that its Development panel shows the merged pull request. Until it does, the agent cannot see it either.
-
-This issue stays open on purpose. The agent can only catch the API Guide through the merged pull request, so it proves the Bitbucket part works.
-
-The app needs an organization admin to install it, because of the Teamwork Graph scopes. If you created the dev site, that is you.
+If you ran an older `seed-demo.js`, run the current one again to add the issue and the page.
 
 ## 4. Demo prompts
 
 1. "Which docs are out of date after last week's work in project DEMO?"
 2. Open the User Login Guide and ask "Check this page against recently closed Jira issues".
 3. "Post the drift report as a comment on the Deployment Runbook."
-4. "Which docs did last week's merged pull requests in DEMO make wrong?"
+4. On the User Login Guide, after the check: "Fix the outdated text on this page". Confirm, then reload the page. Run `seed-demo.js` again to put the outdated text back.
+5. "Create a ticket for the Deployment Runbook in DEMO."
+6. "Which docs did last week's merged pull requests in DEMO make wrong?"

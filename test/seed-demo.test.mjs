@@ -43,11 +43,11 @@ test('seed script updates existing data and creates the rest', async () => {
   const writes = await seed();
   const updates = writes.filter((w) => w.method === 'PUT');
   assert.deepEqual(updates.map((w) => [w.path, w.json.version.number]), [['/wiki/api/v2/pages/1', 4]]);
-  assert.equal(writes.filter((w) => w.path === '/wiki/api/v2/pages').length, 6);
+  assert.equal(writes.filter((w) => w.path === '/wiki/api/v2/pages').length, 7);
   const created = writes.filter((w) => w.path === '/rest/api/3/issue');
-  assert.equal(created.length, 6);
+  assert.equal(created.length, 7);
   assert.ok(created.every((w) => w.json.fields.issuetype.id === '7'));
-  assert.equal(writes.filter((w) => w.json.transition?.id === '31').length, 6);
+  assert.equal(writes.filter((w) => w.json.transition?.id === '31').length, 6, 'one issue stays open');
 });
 
 test('seed script changes nothing when cancelled', async () => {
@@ -61,6 +61,7 @@ test('the agent can read every planted outdated sentence', async () => {
     'Deployment Runbook': ['A Jenkins account', 'click Build Now', 'jenkins-cli.jar', 'click Rebuild', 'restart the Jenkins agent'],
     'Getting Started': ['receive the text message', 'open the Workspaces menu', 'switcher under Workspaces'],
     'Incident Response Handbook': ['oncall@ mailbox', 'Reply to the alert email', 'from Jenkins', 'open the shared mailbox'],
+    'API Guide': ['can make 100 requests per minute', 'Requests per key'],
     'Data Retention Policy': ['Nightly database backups', 'more than two weeks ago', 'fully gone 14 days after'],
   };
   for (const [title, sentences] of Object.entries(planted)) {
