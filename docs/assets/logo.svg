@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="Doc Drift logo: a page with one line drifting out of place">
+<rect width="512" height="512" rx="112" fill="#0B3440"/>
+<path fill="#FFF6E5" d="M130 84h166l86 86v234a24 24 0 0 1-24 24H130a24 24 0 0 1-24-24V108a24 24 0 0 1 24-24z"/>
+<path fill="#FFC23D" d="M296 84l86 86h-62a24 24 0 0 1-24-24z"/>
+<rect x="152" y="196" width="150" height="34" rx="17" fill="#0E8C86"/>
+<rect x="232" y="264" width="216" height="38" rx="19" fill="#FF5B3A"/>
+<rect x="152" y="266" width="46" height="34" rx="17" fill="#A9C7C3"/>
+<rect x="152" y="336" width="184" height="34" rx="17" fill="#0E8C86"/>
+</svg>
