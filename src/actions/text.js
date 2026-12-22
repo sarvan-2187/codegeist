@@ -1,6 +1,6 @@
 // Helpers to turn Atlassian rich text into short plain text the agent can read.
 
-const MAX_CHARS = 4000;
+const MAX_CHARS = 20000;
 
 export function truncate(text, max = MAX_CHARS) {
   if (!text) return '';
@@ -11,6 +11,8 @@ export function truncate(text, max = MAX_CHARS) {
 export function storageToText(html) {
   if (!html) return '';
   return html
+    // Code blocks keep their text in CDATA, which the tag stripper below would delete.
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, (_, code) => `${escapeXml(code)}\n`)
     .replace(/<(br|\/p|\/li|\/h[1-6]|\/tr)\s*\/?>/gi, '\n')
     .replace(/<[^>]+>/g, ' ')
     .replace(/&nbsp;/g, ' ')

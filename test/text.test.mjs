@@ -6,6 +6,11 @@ test('storageToText strips tags and decodes entities', () => {
   assert.equal(storageToText('<p>Session expires after <strong>15</strong> min &amp; more</p>'), 'Session expires after 15 min & more');
 });
 
+test('storageToText keeps the text of code blocks', () => {
+  const html = '<ac:plain-text-body><![CDATA[jenkins-cli build prod-deploy > out.log]]></ac:plain-text-body><p>Next</p>';
+  assert.equal(storageToText(html), 'jenkins-cli build prod-deploy > out.log\n Next');
+});
+
 test('adfToText collects paragraph text', () => {
   const adf = { type: 'doc', content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Timeout is now 60 minutes.' }] }] };
   assert.equal(adfToText(adf).trim(), 'Timeout is now 60 minutes.');
@@ -16,7 +21,7 @@ test('escapeXml escapes markup', () => {
 });
 
 test('truncate caps long text', () => {
-  assert.ok(truncate('a'.repeat(5000)).endsWith('[truncated]'));
+  assert.ok(truncate('a'.repeat(25000)).endsWith('[truncated]'));
 });
 
 test('splitKeywords drops operators, duplicates and query syntax', () => {

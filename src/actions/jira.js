@@ -3,17 +3,31 @@ import { adfToText, truncate } from './text.js';
 
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 
-export async function getRecentJiraChanges(payload) {
+// No key means every project the user can see, so "check this page" needs no guess.
+export function projectScope(payload) {
   const projectKey = String(payload.projectKey || payload.context?.jira?.projectKey || '')
     .trim()
     .toUpperCase();
+  if (!projectKey) return { projectKey, clause: '', label: 'any project' };
+  if (!PROJECT_KEY_PATTERN.test(projectKey)) {
+    return { error: `Invalid project key "${projectKey}". Use a Jira project key like DEMO, or leave it empty to check every project.` };
+  }
+  return { projectKey, clause: `project = "${projectKey}" AND `, label: projectKey };
+}
+
+// Jira answers an unknown project with an empty list, not an error, so say so.
+export function emptyHint(projectKey) {
+  return projectKey
+    ? ` If the user did not name ${projectKey} as the Jira project (a Confluence space key is not one), call again with no project key before reporting.`
+    : '';
+}
+
+export async function getRecentJiraChanges(payload) {
+  const { projectKey, clause, label, error } = projectScope(payload);
+  if (error) return error;
   const days = Math.min(Math.max(parseInt(payload.days, 10) || 7, 1), 90);
 
-  if (!PROJECT_KEY_PATTERN.test(projectKey)) {
-    return `Invalid or missing project key "${projectKey}". Ask the user for a Jira project key like DEMO.`;
-  }
-
-  const jql = `project = "${projectKey}" AND statusCategory = Done AND resolved >= -${days}d ORDER BY resolved DESC`;
+  const jql = `${clause}statusCategory = Done AND resolved >= -${days}d ORDER BY resolved DESC`;
 
   const res = await api.asUser().requestJira(route`/rest/api/3/search/jql`, {
     method: 'POST',
@@ -43,8 +57,8 @@ export async function getRecentJiraChanges(payload) {
   }));
 
   if (issues.length === 0) {
-    return `No issues in ${projectKey} were resolved in the last ${days} days.`;
+    return `No issues in ${label} were resolved in the last ${days} days.${emptyHint(projectKey)}`;
   }
 
-  return JSON.stringify({ projectKey, days, count: issues.length, issues });
+  return JSON.stringify({ project: label, days, moreAvailable: Boolean(data.nextPageToken), count: issues.length, issues });
 }

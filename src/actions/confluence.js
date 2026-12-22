@@ -67,12 +67,15 @@ export async function getConfluencePage(payload) {
   }
 
   const page = await res.json();
+  const text = storageToText(page.body?.storage?.value);
+  const body = truncate(text);
   return JSON.stringify({
     pageId: page.id,
     title: page.title,
     version: page.version?.number,
     lastUpdated: page.version?.createdAt,
-    body: truncate(storageToText(page.body?.storage?.value)),
+    incomplete: body !== text,
+    body,
   });
 }
 

@@ -32,8 +32,10 @@ modules:
         projectKey:
           title: Project key
           type: string
-          required: true
-          description: The Jira project key, for example DEMO.
+          required: false
+          description: >
+            The Jira project key the user named, for example DEMO. Leave empty to
+            check every project. Never pass a Confluence space key.
         days:
           title: Days to look back
           type: integer
@@ -52,8 +54,10 @@ modules:
         projectKey:
           title: Project key
           type: string
-          required: true
-          description: The Jira project key, for example DEMO.
+          required: false
+          description: >
+            The Jira project key the user named, for example DEMO. Leave empty to
+            check every project. Never pass a Confluence space key.
         days:
           title: Days to look back
           type: integer
