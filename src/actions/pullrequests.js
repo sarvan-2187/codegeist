@@ -1,11 +1,11 @@
 import api, { route } from '@forge/api';
+import { emptyHint, projectScope } from './jira.js';
 import { truncate } from './text.js';
 
 // Bitbucket pull requests, read through the Teamwork Graph.
 // A Forge app installed on a Jira/Confluence site cannot also hold Bitbucket
 // workspace scopes, so the graph link (Jira issue -> pull request) is the route in.
 
-const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 const MAX_ISSUES = 25;
 const ISSUES_PER_QUERY = 5;
 const OPERATION = 'docdrift_linkedPullRequests';
@@ -55,20 +55,16 @@ export function collectMerged(data, batch, since, found) {
 }
 
 export async function getMergedPullRequests(payload, context, client = api.asUser(), now = Date.now()) {
-  const projectKey = String(payload.projectKey || payload.context?.jira?.projectKey || '')
-    .trim()
-    .toUpperCase();
+  const { projectKey, clause, label, error } = projectScope(payload);
+  if (error) return error;
   const days = Math.min(Math.max(parseInt(payload.days, 10) || 7, 1), 90);
-  if (!PROJECT_KEY_PATTERN.test(projectKey)) {
-    return `Invalid or missing project key "${projectKey}". Ask the user for a Jira project key like DEMO.`;
-  }
 
   // Any status: a pull request often merges before its Jira issue is closed.
   const res = await client.requestJira(route`/rest/api/3/search/jql`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      jql: `project = "${projectKey}" AND updated >= -${days}d ORDER BY updated DESC`,
+      jql: `${clause}updated >= -${days}d ORDER BY updated DESC`,
       maxResults: MAX_ISSUES,
       fields: ['summary', 'status'],
     }),
@@ -78,7 +74,7 @@ export async function getMergedPullRequests(payload, context, client = api.asUse
     return `Jira search failed with status ${res.status}, so pull requests could not be looked up.`;
   }
   const issues = (await res.json()).issues || [];
-  if (issues.length === 0) return `No issues in ${projectKey} were updated in the last ${days} days.`;
+  if (issues.length === 0) return `No issues in ${label} were updated in the last ${days} days.${emptyHint(projectKey)}`;
 
   const cloudId = cloudIdFrom(payload, context, issues);
   if (!cloudId) return 'Could not work out the site id, so the Teamwork Graph was not queried.';
@@ -113,10 +109,10 @@ export async function getMergedPullRequests(payload, context, client = api.asUse
     return `Teamwork Graph could not be read: ${[...problems].join('; ')}. Do not report this as "no pull requests".`;
   }
   if (pullRequests.length === 0) {
-    return `No merged pull requests are linked to ${projectKey} issues updated in the last ${days} days. If some were expected, check that Bitbucket is connected to Jira, that the issue key is in the branch name or pull request title, and that the app was granted its Teamwork Graph scopes.`;
+    return `No merged pull requests are linked to issues in ${label} updated in the last ${days} days. If some were expected, check that Bitbucket is connected to Jira, that the issue key is in the branch name or pull request title, and that the app was granted its Teamwork Graph scopes.`;
   }
   return JSON.stringify({
-    projectKey,
+    project: label,
     days,
     count: pullRequests.length,
     incomplete: problems.size > 0,

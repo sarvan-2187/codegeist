@@ -53,8 +53,9 @@ The AI reasoning runs on Rovo, so there are no Forge LLM costs. All API calls ru
 | `src/actions/jira.js` | Jira search for recently resolved issues |
 | `src/actions/confluence.js` | Confluence search, page read, and comment post |
 | `src/actions/text.js` | Converts Jira ADF and Confluence XHTML to plain text |
-| `docs/demo-data.md` | Exact Jira issues and Confluence pages to seed for the demo |
-| `test/` | Unit tests for the text helpers (`npm test`) |
+| `docs/demo-data.md` | How to set up the demo, and what the agent should and should not find |
+| `docs/seed-demo.js` | Browser console script that loads the demo pages and issues |
+| `test/` | Unit tests for the actions and the demo data (`npm test`) |
 
 ## Setup (do this in order)
 
