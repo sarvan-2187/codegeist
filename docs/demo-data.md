@@ -60,4 +60,6 @@ The app needs an organization admin to install it, because of the Teamwork Graph
 1. "Which docs are out of date after last week's work in project DEMO?"
 2. Open the User Login Guide and ask "Check this page against recently closed Jira issues".
 3. "Post the drift report as a comment on the Deployment Runbook."
-4. "Which docs did last week's merged pull requests in DEMO make wrong?"
+4. On the User Login Guide, after the check: "Fix the outdated text on this page". Confirm, then reload the page. Run `seed-demo.js` again to put the outdated text back.
+5. "Create a ticket for the Deployment Runbook in DEMO."
+6. "Which docs did last week's merged pull requests in DEMO make wrong?"

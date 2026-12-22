@@ -36,7 +36,7 @@ Doc Drift is an AI helper that lives inside Confluence. You ask it "which docs a
 2. Searches Confluence for pages about those topics
 3. Reads those pages and spots sentences that are now wrong
 4. Tells you what's wrong, which ticket or pull request changed it, and what to write instead
-5. If you say yes, leaves that report as a comment on the page
+5. If you say yes, fixes the page, leaves the report as a comment, or opens a Jira ticket for it
 
 > [!TIP]
 > **Example:** A ticket says "session timeout changed from 15 to 60 minutes". The Login Guide page still says "15 minutes". Doc Drift catches it and suggests the fix.
@@ -57,7 +57,13 @@ Doc Drift is an AI helper that lives inside Confluence. You ask it "which docs a
   <img src="docs/assets/how-it-works.svg" alt="You ask Rovo which docs are outdated. The agent gets recently resolved Jira issues and merged pull requests, searches Confluence for matching pages, reads each likely page and writes a drift report. It posts the report as a comment only if you ask." width="100%">
 </p>
 
-Teal steps only read. The coral step is the only one that writes, and it runs only when you ask for it.
+Teal steps only read. The coral step writes, and it runs only when you ask for it. You can choose what it does:
+
+| You say | What happens |
+|---|---|
+| "Fix the outdated text on this page" | Replaces only the outdated words and saves a new page version. If the passage isn't on the page exactly once, nothing changes. The old version stays in page history. |
+| "Post the report as a comment" | Adds the drift report as a comment on the page |
+| "Create a ticket for this page in DEMO" | Opens a Jira task with the report and a link to the page, unless one is already open |
 
 Every finding in the report gets a confidence level:
 
@@ -73,11 +79,13 @@ The AI reasoning runs on Rovo, so there are no Forge LLM costs. All API calls ru
 
 | Path | What it is |
 |---|---|
-| `manifest.yml` | Declares the Rovo agent, 5 actions, functions and scopes |
+| `manifest.yml` | Declares the Rovo agent, 7 actions, functions and scopes |
 | `prompts/doc-drift-agent.txt` | The agent's instructions (edit this to tune behaviour) |
 | `src/actions/jira.js` | Jira search for recently resolved issues |
 | `src/actions/pullrequests.js` | Merged pull requests linked to Jira issues, read from the Teamwork Graph |
 | `src/actions/confluence.js` | Confluence search, page read, and comment post |
+| `src/actions/fix.js` | Page fixes and Jira tickets for outdated pages |
+| `src/actions/edit.js` | Replaces one passage in a page without disturbing its formatting |
 | `src/actions/text.js` | Converts Jira ADF and Confluence XHTML to plain text |
 | `docs/demo-data.md` | How to set up the demo, and what the agent should and should not find |
 | `docs/seed-demo.js` | Browser console script that loads the demo pages and issues |
@@ -134,6 +142,16 @@ After any scope change in `manifest.yml`, run `forge deploy` then `forge install
 2. In Confluence, click **Ask Rovo**, open the agent picker, choose **Doc Drift**.
 3. Ask: "Which docs are out of date after last week's work in project DEMO?"
 4. Watch logs while testing: `forge logs` or live with `forge tunnel`.
+
+### 6. Check every week (optional)
+
+Atlassian Automation can run the agent on a schedule, with no extra code:
+
+1. In Jira, open the project's **Automation** settings and create a rule with a **Scheduled** trigger, once a week.
+2. Add the **Use agent** action, pick **Doc Drift** and enter: "Which docs are out of date after last week's work in project DEMO?"
+3. Add a **Send email** action and put `{{agentResponse}}` in the body.
+
+Agents run by a rule can't use this app's write actions, so a weekly check only reports. See [Rovo action docs](https://developer.atlassian.com/platform/forge/manifest-reference/modules/rovo-action/).
 
 ## Troubleshooting
 
