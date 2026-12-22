@@ -18,7 +18,7 @@
   <a href="#in-simple-words">In simple words</a> ·
   <a href="#how-it-works">How it works</a> ·
   <a href="#project-layout">Project layout</a> ·
-  <a href="#setup-do-this-in-order">Setup</a> ·
+  <a href="#setup">Setup</a> ·
   <a href="#troubleshooting">Troubleshooting</a> ·
   <a href="#submission-checklist-devpost">Submission</a>
 </p>
@@ -50,26 +50,9 @@ Doc Drift is an AI helper that lives inside Confluence. You ask it "which docs a
 
 ## How it works
 
-```mermaid
-flowchart TD
-    U(["You ask Rovo: which docs are outdated?"]) --> A{{"Doc Drift agent"}}
-    A --> J["get-recent-jira-changes<br/>Jira issues resolved in the last N days"]
-    A --> P["get-merged-pull-requests<br/>Merged pull requests, via the Teamwork Graph"]
-    J --> S["search-confluence-pages<br/>Pages that match each change"]
-    P --> S
-    S --> G["get-confluence-page<br/>Read each likely page"]
-    G --> R["Drift report<br/>Outdated text, cause, suggested fix"]
-    R -. "only if you ask" .-> C["add-drift-comment<br/>Post the report on the page"]
-
-    classDef agent fill:#0B3440,stroke:#0E8C86,color:#FFF6E5
-    classDef read fill:#BFE6E2,stroke:#0E8C86,color:#12303A
-    classDef report fill:#FFC23D,stroke:#B87F00,color:#12303A
-    classDef write fill:#FF5B3A,stroke:#B3321A,color:#12303A
-    class U,A agent
-    class J,P,S,G read
-    class R report
-    class C write
-```
+<p align="center">
+  <img src="docs/assets/how-it-works.svg" alt="You ask Rovo which docs are outdated. The agent gets recently resolved Jira issues and merged pull requests, searches Confluence for matching pages, reads each likely page and writes a drift report. It posts the report as a comment only if you ask." width="100%">
+</p>
 
 Teal steps only read. The coral step is the only one that writes, and it runs only when you ask for it.
 
@@ -97,7 +80,7 @@ The AI reasoning runs on Rovo, so there are no Forge LLM costs. All API calls ru
 | `docs/assets/` | Logo and README banner |
 | `test/` | Unit tests for the text and pull request helpers (`npm test`) |
 
-## Setup (do this in order)
+## Setup
 
 ### 1. Atlassian dev site with Rovo
 
