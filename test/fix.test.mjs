@@ -21,6 +21,13 @@ test('fixes a value in the right table row', () => {
   );
 });
 
+test('accepts a table row quoted with a bar, and keeps real bars', () => {
+  const row = '<tr><td><p>Idle sign-out</p></td><td><p>15 minutes</p></td></tr>';
+  assert.equal(fix(row, 'Idle sign-out | 15 minutes', 'Idle sign-out | 60 minutes').html, row.replace('15', '60'));
+  assert.equal(fix('<p>cat a | old</p>', 'cat a | old', 'cat a | new').html, '<p>cat a | new</p>');
+  assert.match(fix(row, 'Lockout | 5 minutes', 'Lockout | 6 minutes').error, /not on the page/);
+});
+
 test('fixes code blocks as raw text and escapes everything else', () => {
   assert.equal(fix('<x><![CDATA[a && old]]></x>', 'a && old', 'a && new').html, '<x><![CDATA[a && new]]></x>');
   assert.equal(fix('<p>Use old</p>', 'Use old', 'Use <b>&').html, '<p>Use &lt;b&gt;&amp;</p>');

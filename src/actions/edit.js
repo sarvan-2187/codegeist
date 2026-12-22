@@ -67,7 +67,12 @@ export function replacePassage(html, outdated, replacement) {
   for (let at = text.indexOf(quote); at !== -1; at = text.indexOf(quote, at + 1)) {
     if (wholeWords(chars, at, at + quote.length)) matches.push(at);
   }
-  if (matches.length === 0) return { error: 'That exact text is not on the page.' };
+  if (matches.length === 0) {
+    // The agent often writes a table row as "name | value", but the page has no bar there.
+    const noBars = (words) => words.filter((w) => w !== '|').join(' ');
+    if (oldWords.includes('|')) return replacePassage(html, noBars(oldWords), noBars(newWords));
+    return { error: 'That exact text is not on the page.' };
+  }
   if (matches.length > 1) return { error: `That text appears ${matches.length} times. Quote more of the sentence around it so it matches once.` };
 
   // Keep the words both versions share, so formatting around the change survives.
