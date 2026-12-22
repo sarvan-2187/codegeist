@@ -26,6 +26,10 @@ Doc Drift is built on Atlassian Forge and was made for Atlassian Codegeist 2026,
 
 Software teams change their product every week, and they usually record each change in Jira. The Confluence pages that explain how the product works are much easier to forget, so they carry on describing the old behaviour until somebody follows the instructions and finds that they no longer work.
 
+Research on open source projects suggests that this is very common. A study published in 2024 looked through the history of 800 popular GitHub projects and found that 82.3% of them had outdated references to code in their documentation at some point. Such mistakes can also go unnoticed for a long time, because the references that were still outdated when the researchers checked had been that way for 4.7 years on average ([source 1](#sources)). The study covered README files and wikis on GitHub rather than Confluence, but it describes the same kind of problem, where something changed and the page about it did not.
+
+It matters because people depend on these pages to do their work. When Atlassian surveyed 3,500 developers and managers in 2025, developers named finding information, including docs, as one of their top time-wasters ([source 2](#sources)). An outdated page adds to that problem, since the reader finds an answer and only later discovers that it is wrong.
+
 What makes this frustrating is that the team already has everything it needs to notice. Jira holds a record of what changed, and Confluence holds a description of how things are supposed to work. Doc Drift reads both and tells you where they disagree.
 
 ## Case study
@@ -227,6 +231,13 @@ For more detail, see Atlassian's guides on how to [create a flow](https://suppor
 | No merged pull requests found | Check that the issue's Development panel shows the pull request, and that the issue key is in capitals in the branch name or title |
 | A page isn't found right after you create it | Wait a minute for Confluence search to update |
 | A fix is refused | The passage isn't on the page exactly once, or it crosses a link or table cell. Ask for a shorter or longer quote |
+
+## Sources
+
+The figures in this README come from the original publications listed here.
+
+1. Tan, W.S., Wagner, M. and Treude, C. (2024). [Detecting outdated code element references in software repository documentation](https://doi.org/10.1007/s10664-023-10397-6). *Empirical Software Engineering*, 29, 5. The 82.3% figure is 658 of 800 projects, and 4.7 years is the average for the study's set of the most popular GitHub projects.
+2. Atlassian (2025). [Atlassian research: AI adoption is rising, but friction persists](https://www.atlassian.com/blog/developer/developer-experience-report-2025). Published 9 July 2025. The answers are self-reported.
 
 ## License
 
