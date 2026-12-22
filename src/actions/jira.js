@@ -1,5 +1,5 @@
 import api, { route } from '@forge/api';
-import { adfToText, truncate } from './text';
+import { adfToText, truncate } from './text.js';
 
 const PROJECT_KEY_PATTERN = /^[A-Z][A-Z0-9_]+$/;
 

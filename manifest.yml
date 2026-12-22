@@ -2,15 +2,17 @@ modules:
   rovo:agent:
     - key: doc-drift-agent
       name: Doc Drift
-      description: Finds Confluence pages that went out of date after recent Jira work, and suggests exact edits.
+      description: Finds Confluence pages that went out of date after recent Jira work and Bitbucket merges, and suggests exact edits.
       prompt: resource:agent-resource;doc-drift-agent.txt
       conversationStarters:
         - Which docs are out of date after last week's work in project DEMO?
+        - Which docs did last week's merged pull requests in DEMO make wrong?
         - Check this page against recently closed Jira issues
         - Leave a drift report comment on the outdated pages
       followUpPrompt: Suggest one short next step, such as checking another page or posting the drift report as a comment.
       actions:
         - get-recent-jira-changes
+        - get-merged-pull-requests
         - search-confluence-pages
         - get-confluence-page
         - add-drift-comment
@@ -24,6 +26,26 @@ modules:
         Returns Jira issues in a project that were resolved in the last N days,
         with summary, description and resolution date. Use this first to learn
         what changed in the product.
+      inputs:
+        projectKey:
+          title: Project key
+          type: string
+          required: true
+          description: The Jira project key, for example DEMO.
+        days:
+          title: Days to look back
+          type: integer
+          required: false
+          description: How many days back to look. Defaults to 7.
+
+    - key: get-merged-pull-requests
+      name: Get merged pull requests
+      function: getMergedPullRequests
+      actionVerb: GET
+      description: >
+        Returns pull requests (Bitbucket or another connected Git tool) merged in
+        the last N days and linked to Jira issues in a project, read from the
+        Teamwork Graph. Includes changes whose Jira issue is still open.
       inputs:
         projectKey:
           title: Project key
@@ -93,6 +115,8 @@ modules:
   function:
     - key: getRecentJiraChanges
       handler: index.getRecentJiraChanges
+    - key: getMergedPullRequests
+      handler: index.getMergedPullRequests
     - key: searchConfluencePages
       handler: index.searchConfluencePages
     - key: getConfluencePage
@@ -111,8 +135,15 @@ permissions:
     - search:confluence
     - read:page:confluence
     - write:comment:confluence
+    - read:graph:issue:jira
+    - read:graph:pull-request:external
 
 app:
+  compatibility:
+    confluence:
+      required: true
+    jira:
+      required: false
   runtime:
     name: nodejs22.x
   id: ari:cloud:ecosystem::app/REPLACE-ME-run-forge-register

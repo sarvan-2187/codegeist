@@ -2,7 +2,7 @@
   "name": "doc-drift",
   "version": "0.1.0",
   "private": true,
-  "description": "Doc Drift: a Rovo agent that finds Confluence pages made outdated by recent Jira work. Codegeist 2026 entry.",
+  "description": "Doc Drift: a Rovo agent that finds Confluence pages made outdated by recent Jira work and Bitbucket merges. Codegeist 2026 entry.",
   "main": "src/index.js",
   "license": "MIT",
   "scripts": {

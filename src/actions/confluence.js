@@ -1,5 +1,5 @@
 import api, { route } from '@forge/api';
-import { escapeXml, storageToText, truncate } from './text';
+import { escapeXml, storageToText, truncate } from './text.js';
 
 const PAGE_ID_PATTERN = /^\d+$/;
 const SPACE_KEY_PATTERN = /^[A-Za-z0-9~_-]+$/;
