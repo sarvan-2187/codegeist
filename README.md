@@ -23,10 +23,6 @@
   <a href="#submission-checklist-devpost">Submission</a>
 </p>
 
-> [!IMPORTANT]
-> **Deadline: Tuesday Dec 22 night, 1:30 AM IST** (after midnight, so technically Wed Dec 23, 1:30 AM).
-> Official time: Dec 22, 2026, 12:00pm PST. Submit before midnight IST to be safe.
-
 ## In simple words
 
 Teams change things in their product every week (tracked as Jira tickets), but the docs in Confluence don't get updated. So the docs slowly start lying.
