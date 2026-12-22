@@ -25,6 +25,8 @@
     ['Fix typo on pricing page', 'Small typo fix. No behaviour change.'],
     ['Send on-call alerts through PagerDuty instead of email', 'The oncall@ mailbox is switched off. Production alerts now page the on-call engineer in PagerDuty, and alerts are acknowledged there.'],
     ['Extend database backup retention from 14 to 35 days', 'Nightly database backups are now kept for 35 days. Nothing else in the retention schedule changes.'],
+    // Left open: the agent should learn about this one from a merged pull request.
+    ['Raise API rate limit from 100 to 500 requests per minute', 'Each API key can now make 500 requests per minute. Nothing else about the limits changes.', 'open'],
   ];
 
   const pages = {
@@ -174,6 +176,24 @@ ${table([
 <h2>February 2025, version 3.1</h2>
 <ul><li><p>Production deploys moved from manual scripts to Jenkins.</p></li><li><p>Database backups are now kept for 14 days, up from 7.</p></li></ul>`,
 
+    'API Guide': `
+<p>Use the API to read and update your data from your own tools. All requests go over HTTPS and all responses are JSON.</p>
+<h2>Authentication</h2>
+<p>Create an API key in Settings under Developer. Send it in the Authorization header. Keep keys out of source code, and delete any key you no longer use.</p>
+${code('curl https://api.example.com/v1/projects -H "Authorization: Bearer YOUR_API_KEY"')}
+<h2>Rate limits</h2>
+<p>Each API key can make 100 requests per minute. Above that, the API answers with status 429 until the next minute starts.</p>
+${table([
+  ['Limit', 'Value'],
+  ['Requests per key', '100 per minute'],
+  ['Results per page', '100'],
+  ['Upload size', '25 MB'],
+])}
+<h2>Paging</h2>
+<p>Lists return up to 100 results at a time. If there are more, the response includes a cursor. Send it with the next request to get the next page.</p>
+<h2>Errors</h2>
+<p>Status 400 means the request is wrong, 401 means the key is missing or deleted, and 404 means the item does not exist or you cannot see it. Retry only after a 429 or a status of 500 or above.</p>`,
+
     'Office Wi-Fi': `
 <p>There are two wireless networks in the office. Use the staff network for work devices and the guest network for everything else.</p>
 <h2>Staff network</h2>
@@ -198,7 +218,7 @@ ${table([
   };
 
   const titles = Object.keys(pages);
-  if (!confirm(`Load the Doc Drift demo into ${location.host}?\n\nIn space ${SPACE}, this replaces the text of these pages, or creates them:\n${titles.join('\n')}\n\nIn project ${PROJECT}, it adds any missing issues and moves them to Done.`)) {
+  if (!confirm(`Load the Doc Drift demo into ${location.host}?\n\nIn space ${SPACE}, this replaces the text of these pages, or creates them:\n${titles.join('\n')}\n\nIn project ${PROJECT}, it adds any missing issues and moves all but one to Done.`)) {
     return console.log('Cancelled. Nothing was changed.');
   }
 
@@ -221,7 +241,7 @@ ${table([
 
   const found = await call('/rest/api/3/search/jql', 'POST', { jql: `project = ${PROJECT}`, fields: ['summary'], maxResults: 100 });
   const existing = new Set(found.issues.map((issue) => issue.fields.summary));
-  for (const [summary, text] of issues) {
+  for (const [summary, text, status] of issues) {
     if (existing.has(summary)) {
       console.log(`Kept issue: ${summary}`);
       continue;
@@ -230,6 +250,10 @@ ${table([
     const issue = await call('/rest/api/3/issue', 'POST', {
       fields: { project: { key: PROJECT }, issuetype: { id: type.id }, summary, description },
     });
+    if (status === 'open') {
+      console.log(`Created issue ${issue.key} and left it open: ${summary}`);
+      continue;
+    }
     const { transitions } = await call(`/rest/api/3/issue/${issue.key}/transitions`);
     const done = transitions.find((t) => t.to.statusCategory.key === 'done');
     if (done) await call(`/rest/api/3/issue/${issue.key}/transitions`, 'POST', { transition: { id: done.id } });
