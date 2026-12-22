@@ -2,7 +2,34 @@
 
 A Rovo agent for Confluence and Jira that finds documentation made outdated by recently shipped work, and suggests exact fixes.
 
-Built for **Atlassian Codegeist 2026** (Apps for Software Teams). Deadline: Dec 22, 2026, 12:00pm PST (Dec 23, 1:30 AM IST).
+Built for **Atlassian Codegeist 2026** (Apps for Software Teams).
+
+> **Deadline: Tuesday Dec 22 night, 1:30 AM IST** (after midnight, so technically Wed Dec 23, 1:30 AM).
+> Official time: Dec 22, 2026, 12:00pm PST. Submit before midnight IST to be safe.
+
+## In simple words
+
+Teams change things in their product every week (tracked as Jira tickets), but the docs in Confluence don't get updated. So the docs slowly start lying.
+
+Doc Drift is an AI helper that lives inside Confluence. You ask it "which docs are outdated?" and it:
+
+1. Looks at the Jira tickets that were finished recently
+2. Searches Confluence for pages about those topics
+3. Reads those pages and spots sentences that are now wrong
+4. Tells you what's wrong, which ticket changed it, and what to write instead
+5. If you say yes, leaves that report as a comment on the page
+
+**Example:** A ticket says "session timeout changed from 15 to 60 minutes". The Login Guide page still says "15 minutes". Doc Drift catches it and suggests the fix.
+
+## Words you'll see
+
+| Word | Meaning |
+|---|---|
+| **Forge** | Atlassian's platform for building apps that run inside Jira and Confluence. Atlassian hosts it, you just write JavaScript. |
+| **Rovo** | The AI chat assistant built into Atlassian products ("Ask Rovo" button). |
+| **Rovo agent** | Our own custom version of Rovo with its own instructions. This app *is* a Rovo agent. |
+| **Action** | A JavaScript function the agent can call, like "fetch recent Jira tickets". |
+| **manifest.yml** | The app's config file. Lists the agent, its actions and the permissions it needs. |
 
 ## How it works
 
