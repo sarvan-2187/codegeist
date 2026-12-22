@@ -17,7 +17,7 @@
 </p>
 
 <p align="center">
-  <img src="docs/images/doc-drift-demo.gif" alt="Doc Drift demo: a Jira ticket changes the session timeout to 60 minutes, Doc Drift finds the Confluence guide that still says 15, suggests the fix, and posts the report as a comment after confirmation" width="100%">
+  <img src="docs/images/doc-drift-demo.gif" alt="Doc Drift demo: someone asks which docs are out of date, Doc Drift checks Jira, pull requests and Confluence pages, quotes the outdated sentence and suggests new wording, and after confirmation the login guide changes from 15 to 60 minutes" width="100%">
 </p>
 
 Doc Drift is built on Atlassian Forge and was made for Atlassian Codegeist 2026, in the Apps for Software Teams category.
@@ -100,6 +100,16 @@ Before it edits anything, Doc Drift checks that the outdated passage appears exa
 ## Setup
 
 To run Doc Drift, you need an Atlassian site that has Jira, Confluence and Rovo. An organization admin has to approve the installation, and if you created the site yourself, that is you.
+
+### Quick install
+
+If your site already has Rovo and you are an admin, you can skip the command line:
+
+**[Install Doc Drift](https://developer.atlassian.com/console/install/5d675111-6413-4f6d-b869-6b8849c825dc?signature=AYABeBf%2FWcY1M5JU5Bon0PIzGrsAAAADAAdhd3Mta21zAEthcm46YXdzOmttczp1cy13ZXN0LTI6NzA5NTg3ODM1MjQzOmtleS83MDVlZDY3MC1mNTdjLTQxYjUtOWY5Yi1lM2YyZGNjMTQ2ZTcAuAECAQB4CxqLTo9l4lqXuFjNim1xJM%2Bp%2F3TVP9xHS2BrU5DRRucB8NK0S%2Bq3Qv1NV4%2F%2BbeMzRwAAAH4wfAYJKoZIhvcNAQcGoG8wbQIBADBoBgkqhkiG9w0BBwEwHgYJYIZIAWUDBAEuMBEEDO1gJ5uYYK8N4QTcpQIBEIA7niZVYmGfKPBlYTE11EwCQiEYPeiJ8zlcl%2Bh1Fr3coRsg2OtVQTaHwBLW8%2BIptoY5l%2BSN1ugd%2FRuBMO8AB2F3cy1rbXMAS2Fybjphd3M6a21zOmV1LXdlc3QtMTo3MDk1ODc4MzUyNDM6a2V5LzQ2MzBjZTZiLTAwYzMtNGRlMi04NzdiLTYyN2UyMDYwZTVjYwC4AQICAHi9bVMAkme4qVQX1fQHo6ePw3H40A7cGfz7yrmSfBWMXgEk1w8yiInQ8BiCmd9JsLsOAAAAfjB8BgkqhkiG9w0BBwagbzBtAgEAMGgGCSqGSIb3DQEHATAeBglghkgBZQMEAS4wEQQMDMWykvvomRcLmsBZAgEQgDtsUMj%2FRk98OBpZDgr%2Bvip06LuPTBNxaTPoozUVxTj6bJXW9KhCL0pxb974LvY9EJZtQaINYoEAk6%2Bw2wAHYXdzLWttcwBLYXJuOmF3czprbXM6dXMtZWFzdC0xOjcwOTU4NzgzNTI0MzprZXkvNmMxMjBiYTAtNGNkNS00OTg1LWI4MmUtNDBhMDQ5NTJjYzU3ALgBAgIAeDYASx0XCjkny4iLV6vz%2BKtEGSGT6kdt0QRpkn6D%2FlVEAdIKpsph4kFyQzM3kDjZSIgAAAB%2BMHwGCSqGSIb3DQEHBqBvMG0CAQAwaAYJKoZIhvcNAQcBMB4GCWCGSAFlAwQBLjARBAyozsG3uY1t%2FWFhtLcCARCAOzu%2Bj4Sn6q%2BbBUiuaFyG%2BerivLMYDgwUFI%2BH6snE4N%2FUgxu%2B9nLP6L62mliDP3%2BEnXszjwOQHlROCHGDAgAAAAAMAAAQAAAAAAAAAAAAAAAAAJkc50Mo0Mnptpwq6zuyRB7%2F%2F%2F%2F%2FAAAAAQAAAAAAAAAAAAAAAQAAADKwqotbimGqmkroPFT3%2FXeN1ttE%2BrGTM8yFPTH5MNr5nD%2FGbI2xmTlVFekzpuqpYUp1CYimqLrsF7nrPTVNouhwJr0%3D&product=confluence&product=jira)**
+
+Choose your site, approve the permissions, and connect the app to both Confluence and Jira. Without Jira, Doc Drift cannot see what your team has changed. You can then go straight to [loading the sample data](#5-load-the-sample-data-and-try-it).
+
+The steps below are for running your own copy from the code.
 
 ### 1. Get a site with Rovo
 
