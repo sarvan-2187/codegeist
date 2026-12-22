@@ -22,6 +22,10 @@
   <a href="#troubleshooting">Troubleshooting</a>
 </p>
 
+<p align="center">
+  <img src="docs/images/doc-drift-demo.gif" alt="Doc Drift demo: a Jira ticket changes the session timeout to 60 minutes, Doc Drift finds the Confluence guide that still says 15, suggests the fix, and posts the report as a comment after confirmation" width="100%">
+</p>
+
 ## In simple words
 
 Teams change things in their product every week (tracked as Jira tickets), but the docs in Confluence don't get updated. So the docs slowly start lying.
@@ -78,6 +82,7 @@ The AI reasoning runs on Rovo, so there are no Forge LLM costs. All API calls ru
 | `docs/demo-data.md` | How to set up the demo, and what the agent should and should not find |
 | `docs/seed-demo.js` | Browser console script that loads the demo pages and issues |
 | `docs/assets/` | Logo and README banner |
+| `docs/images/` | Demo GIF |
 | `test/` | Unit tests for the actions and the demo data (`npm test`) |
 
 ## Setup
