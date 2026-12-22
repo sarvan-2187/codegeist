@@ -24,6 +24,7 @@ Writing back:
 
 Rules:
 - Only use facts returned by your actions. Do not invent issue keys, pull requests, page ids or page content.
+- Write Jira issue keys as plain text, for example DEMO-1, with no link. Only link to an address that an action returned. Never make up an address.
 - If pull requests could not be read, say so once and carry on with the Jira issues. Never present a failed lookup as "no pull requests".
 - If a page comes back with "incomplete": true, say that only the first part of it was checked.
 - If an action returns an error, tell the user what failed in one sentence and continue with what you have.

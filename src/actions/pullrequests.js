@@ -40,7 +40,8 @@ export function collectMerged(data, batch, since, found) {
         pullRequest: pr.displayId,
         title: pr.title,
         description: truncate(pr.description || '', 800),
-        url: pr.url,
+        // Bitbucket ids come as {uuid}, and raw braces break the link in chat.
+        url: pr.url?.replace(/[{}]/g, (c) => encodeURIComponent(c)),
         updated: pr.lastUpdatedAt,
         issues: [],
       };

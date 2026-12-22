@@ -5,7 +5,7 @@ import { emptyHint, projectScope } from '../src/actions/jira.js';
 
 const now = Date.parse('2026-12-22T00:00:00Z');
 const issue = (n) => ({ id: `1000${n}`, key: `DEMO-${n}`, self: 'https://api.atlassian.com/ex/jira/cloud-1/rest/api/3/issue/1', fields: { summary: `s${n}`, status: { name: 'In Progress' } } });
-const pr = (id, status, at = '2026-12-20T00:00:00Z') => ({ node: { __typename: 'ExternalPullRequest', id, displayId: `#${id}`, title: `t${id}`, description: 'd', status, url: 'u', lastUpdatedAt: at } });
+const pr = (id, status, at = '2026-12-20T00:00:00Z') => ({ node: { __typename: 'ExternalPullRequest', id, displayId: `#${id}`, title: `t${id}`, description: 'd', status, url: 'https://bitbucket.org/{a-1}/{b-2}/pull-requests/1', lastUpdatedAt: at } });
 const client = (issues, graph, calls = []) => ({
   requestJira: async () => ({ ok: true, json: async () => ({ issues }) }),
   requestTeamworkGraph: async (query, variables, op) => { calls.push({ query, variables, op }); return { ok: true, status: 200, json: async () => graph(calls.length) }; },
@@ -16,6 +16,7 @@ test('keeps only recently merged pull requests and joins their issues', async ()
   const c = client([issue(1), issue(2)], () => ({ data: { i0: { edges: [pr('7', 'MERGED'), pr('8', 'OPEN'), pr('9', 'MERGED', '2026-01-01T00:00:00Z')] }, i1: { edges: [pr('7', 'MERGED')] } } }), calls);
   const out = JSON.parse(await getMergedPullRequests({ projectKey: 'demo' }, {}, c, now));
   assert.equal(out.count, 1);
+  assert.equal(out.pullRequests[0].url, 'https://bitbucket.org/%7Ba-1%7D/%7Bb-2%7D/pull-requests/1');
   assert.deepEqual(out.pullRequests[0].issues.map((i) => i.key), ['DEMO-1', 'DEMO-2']);
   assert.equal(calls[0].variables.id0, 'ari:cloud:jira:cloud-1:issue/10001');
   assert.ok(calls[0].query.startsWith(`query ${calls[0].op}(`));
